@@ -1,0 +1,79 @@
+import cv2
+import time
+from ultralytics import YOLO
+
+# Load the YOLOv8 model
+model = YOLO("yolov8n.pt")  # Replace with your YOLOv8 model path
+
+# Load videos
+video1_path = "VENDEE_GLOBE.mp4"  # Replace with your first video path
+video2_path = "VENDEE_GLOBE_1.mp4"  # Replace with your second video path
+cap1 = cv2.VideoCapture(video1_path)
+cap2 = cv2.VideoCapture(video2_path)
+
+# Function to read and loop video frames
+def read_video(cap):
+    ret, frame = cap.read()
+    if not ret:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, 0)  # Loop the video
+        ret, frame = cap.read()
+    return ret, frame
+
+# Initialize variables
+current_stream = 1  # Active stream (1 for cap1, 2 for cap2)
+stream_duration = 4  # Seconds before switching when no person detected
+last_switch_time = time.time()
+
+while True:
+    # Read frames from both videos
+    ret1, frame1 = read_video(cap1)
+    ret2, frame2 = read_video(cap2)
+
+    # Exit if no frames are read
+    if not (ret1 and ret2):
+        print("Error reading video streams. Exiting...")
+        break
+
+    # Perform detection on both frames
+    results1 = model(frame1)
+    results2 = model(frame2)
+
+    # Check for 'person' class in each video
+    person_detected_1 = any(box.cls == 0 for box in results1[0].boxes)  # YOLO class 0 = 'person'
+    person_detected_2 = any(box.cls == 0 for box in results2[0].boxes)
+
+    # Decision logic
+    if person_detected_1 and not person_detected_2:
+        current_stream = 1
+        last_switch_time = time.time()  # Reset the timer
+    elif person_detected_2 and not person_detected_1:
+        current_stream = 2
+        last_switch_time = time.time()  # Reset the timer
+    elif not (person_detected_1 or person_detected_2):  # No person detected
+        if time.time() - last_switch_time > stream_duration:  # Check duration
+            current_stream = 1 if current_stream == 2 else 2  # Switch streams
+            last_switch_time = time.time()  # Reset the timer
+
+    # Display the active stream with bounding boxes
+    if current_stream == 1:
+        for box in results1[0].boxes:
+            x1, y1, x2, y2 = map(int, box.xyxy[0])
+            cv2.rectangle(frame1, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        display_frame = frame1
+    else:
+        for box in results2[0].boxes:
+            x1, y1, x2, y2 = map(int, box.xyxy[0])
+            cv2.rectangle(frame2, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        display_frame = frame2
+
+    # Show the video stream
+    cv2.imshow("Active Stream", display_frame)
+
+    # Quit on 'q'
+    if cv2.waitKey(1) & 0xFF == ord("q"):
+        break
+
+# Release resources
+cap1.release()
+cap2.release()
+cv2.destroyAllWindows()
