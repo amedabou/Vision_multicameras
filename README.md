@@ -47,8 +47,3 @@ The main script, `main_loop`, switches between the modes every 5 seconds and pro
 2. Launch the main script.
 3. Use the `main_loop` function to switch between modes every 5 seconds.
 4. Review the saved video outputs for detection results.
-
-## Future Improvements
-- Add a GUI to allow users to dynamically select modes.
-- Enhance detection accuracy by fine-tuning the YOLO model.
-- Implement asynchronous frame processing for better performance.
