@@ -28,8 +28,6 @@ The system includes functionality to:
 ### Video Recording
 - Saves the processed video output to a file for later analysis.
 
-## Usage
-
 ### Main Script
 The main script, `main_loop`, switches between the modes every 5 seconds and processes the streams accordingly. It uses the following functions:
 
