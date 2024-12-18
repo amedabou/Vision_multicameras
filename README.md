@@ -22,9 +22,6 @@ The system includes functionality to:
 3. **Four Cameras Mode**
    - Filters and displays four camera feeds based on object detection results, arranged in a 2x2 grid.
 
-### Frame Processing
-- Processes one frame every 3 frames to optimize performance.
-
 ### Video Recording
 - Saves the processed video output to a file for later analysis.
 
